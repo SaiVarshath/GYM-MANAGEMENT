@@ -101,10 +101,10 @@ export function CustomerTable({ customers, attendanceRecords, setCustomers, setA
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    {customers.map((customer) => {
+                    {customers.map((customer, index) => {
                     const isActive = new Date() >= customer.startDate && new Date() <= customer.endDate;
                     return (
-                    <TableRow key={customer.id}>
+                    <TableRow key={`${customer.id}-${index}`}>
                         <TableCell className="font-medium">{customer.name}</TableCell>
                         <TableCell>
                         <div className="font-medium">{customer.plan}</div>
