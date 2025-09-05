@@ -1,3 +1,4 @@
+
 'use client';
 
 import { AppHeader } from '@/components/shared/header';
@@ -5,11 +6,9 @@ import { CustomerForm } from './components/customer-form';
 import AuthWrapper from '@/components/auth-wrapper';
 import { useAuth } from '@/hooks/use-auth';
 import {
-  customers as initialCustomers,
   Customer,
   attendanceRecords as initialAttendance,
   AttendanceRecord,
-  users as initialUsers,
   User,
 } from '@/lib/mock-data';
 import { useState, useMemo, useCallback, useEffect } from 'react';
