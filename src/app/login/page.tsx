@@ -1,3 +1,4 @@
+
 'use client'
 
 import { useState } from 'react'
@@ -46,12 +47,12 @@ export default function LoginPage() {
   return (
      <main className="relative flex min-h-screen flex-col items-center justify-center p-4">
       <Image
-        src="https://share.google.com/images/Br3ghbbbRtbEZg5qi"
-        alt="Gym background"
+        src="https://picsum.photos/1920/1080"
+        alt="Kurnool Konda Reddy Fort"
         fill
         sizes="100vw"
         className="object-cover z-0"
-        data-ai-hint="gym background"
+        data-ai-hint="Kurnool Konda Reddy Fort"
       />
       <div className="absolute inset-0 bg-black/60 z-10" />
 
