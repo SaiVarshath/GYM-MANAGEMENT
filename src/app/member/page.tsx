@@ -1,3 +1,5 @@
+'use client'
+
 import { AppHeader } from "@/components/shared/header"
 import AuthWrapper from "@/components/auth-wrapper"
 import { useAuth } from "@/hooks/use-auth"
