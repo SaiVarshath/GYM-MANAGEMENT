@@ -146,7 +146,7 @@ function DeveloperDashboard() {
                           <Input type="password" {...field} />
                         </FormControl>
                         <FormMessage />
-                      </IFormItem>
+                      </FormItem>
                     )}
                   />
                   <FormField
