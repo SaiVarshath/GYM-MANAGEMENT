@@ -2,12 +2,14 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
-import { User, Customer, Gym, customers, gyms, users } from '@/lib/mock-data'
+import { User, Customer, Gym, customers as mockCustomers, gyms, users as mockUsers } from '@/lib/mock-data'
 
 type AuthUser = User & { customerData?: Customer, gym?: Gym }
 
 export function useAuth() {
   const [user, setUser] = useState<AuthUser | null>(null)
+  const [customers, setCustomers] = useState(mockCustomers);
+  const [users, setUsers] = useState(mockUsers);
   const router = useRouter()
 
   useEffect(() => {
@@ -30,7 +32,7 @@ export function useAuth() {
       // Handle case where localStorage is not available or data is corrupt
       router.replace('/login')
     }
-  }, [router])
+  }, [router, customers])
 
   const logout = useCallback(() => {
     localStorage.removeItem('user')
@@ -39,36 +41,41 @@ export function useAuth() {
   }, [router])
 
   const updateUserInMockData = (updatedUser: Partial<User>) => {
-    const userIndex = users.findIndex(u => u.username === updatedUser.username);
-    if(userIndex !== -1) {
-      const customerIndex = customers.findIndex(c => c.username === updatedUser.username);
-      if(customerIndex !== -1 && updatedUser.gymId) {
-        customers[customerIndex].gymId = updatedUser.gymId;
-      }
-    }
+    setUsers(prevUsers => {
+        const userIndex = prevUsers.findIndex(u => u.username === updatedUser.username);
+        if(userIndex !== -1) {
+            const updatedUsers = [...prevUsers];
+            updatedUsers[userIndex] = { ...updatedUsers[userIndex], ...updatedUser };
+            return updatedUsers;
+        }
+        return prevUsers;
+    });
+
+    setCustomers(prevCustomers => {
+        const customerIndex = prevCustomers.findIndex(c => c.username === updatedUser.username);
+        if(customerIndex !== -1 && updatedUser.gymId) {
+            const updatedCustomers = [...prevCustomers];
+            updatedCustomers[customerIndex].gymId = updatedUser.gymId;
+            return updatedCustomers;
+        }
+        return prevCustomers;
+    })
   };
   
   const updateCustomerPlan = (customerId: string, plan: string, pricing: number) => {
-    const customerIndex = customers.findIndex(c => c.id === customerId);
-    if(customerIndex !== -1) {
-        customers[customerIndex].plan = plan as any;
-        customers[customerIndex].pricing = pricing;
-
-        // Force a re-render by updating the user state
-        setUser(prevUser => {
-            if (prevUser && prevUser.customerData?.id === customerId) {
-                return {
-                    ...prevUser,
-                    customerData: {
-                        ...prevUser.customerData,
-                        plan: plan as any,
-                        pricing: pricing
-                    }
-                }
-            }
-            return prevUser;
-        })
-    }
+    setCustomers(prevCustomers => {
+      const customerIndex = prevCustomers.findIndex(c => c.id === customerId);
+      if (customerIndex !== -1) {
+        const newCustomers = [...prevCustomers];
+        newCustomers[customerIndex] = {
+          ...newCustomers[customerIndex],
+          plan: plan as any,
+          pricing: pricing,
+        };
+        return newCustomers;
+      }
+      return prevCustomers;
+    });
   }
 
 

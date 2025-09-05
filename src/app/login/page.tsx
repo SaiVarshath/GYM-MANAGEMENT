@@ -48,11 +48,11 @@ export default function LoginPage() {
      <main className="relative flex min-h-screen flex-col items-center justify-center p-4">
       <Image
         src="https://picsum.photos/1920/1080"
-        alt="Kurnool Konda Reddy Fort"
+        alt="Gym background"
         fill
         sizes="100vw"
         className="object-cover z-0"
-        data-ai-hint="Kurnool Konda Reddy Fort"
+        data-ai-hint="gym background"
       />
       <div className="absolute inset-0 bg-black/60 z-10" />
 
