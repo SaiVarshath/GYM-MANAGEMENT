@@ -58,8 +58,10 @@ export const users: User[] = [
   { username: 'jayesh', password: '229x1a02a8', role: 'admin', gymId: 'gym1' },
   { username: 'pradeep', password: '229x1a02a5', role: 'developer' },
   { username: 'admin2', password: 'password', role: 'admin', gymId: 'gym2'},
+  { username: 'admin3', password: 'password', role: 'admin', gymId: 'gym3'},
   { username: 'janedoe', password: 'password', role: 'customer', gymId: 'gym1' },
   { username: 'peterjones', password: 'password', role: 'customer', gymId: 'gym2' },
+  { username: 'mikeross', password: 'password', role: 'customer', gymId: 'gym1' },
 ];
 
 export const customers: Customer[] = [
@@ -95,6 +97,17 @@ export const customers: Customer[] = [
     startDate: subDays(new Date(), 30),
     endDate: addDays(new Date(), 0),
     gymId: 'gym2',
+  },
+  {
+    id: '4',
+    name: 'Mike Ross',
+    username: 'mikeross',
+    phone: '456-789-0123',
+    plan: 'Functional Fitness',
+    pricing: 1000,
+    startDate: subDays(new Date(), 5),
+    endDate: addDays(new Date(), 25),
+    gymId: 'gym1',
   },
 ];
 
