@@ -29,11 +29,12 @@ import {
 } from '@/components/ui/dialog'
 import { type Customer, type AttendanceRecord } from '@/lib/mock-data'
 import { Badge } from '@/components/ui/badge'
-import { Trash2, Edit, CalendarDays } from 'lucide-react'
+import { Trash2, Edit, CalendarDays, Download } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card'
 import { CustomerForm } from './customer-form'
 import { MonthlyAttendance } from './monthly-attendance'
+import { downloadAsCSV } from '@/lib/csv-utils'
 
 type CustomerTableProps = {
     customers: Customer[];
@@ -65,11 +66,27 @@ export function CustomerTable({ customers, attendanceRecords, setCustomers, setA
     setViewingAttendance(null);
   }
 
+  const handleDownloadCSV = () => {
+    const dataToExport = customers.map(({ id, gymId, ...rest}) => ({
+      ...rest,
+      startDate: rest.startDate.toLocaleDateString(),
+      endDate: rest.endDate.toLocaleDateString(),
+    }));
+    downloadAsCSV(dataToExport, 'customer-list.csv');
+  };
+
   return (
     <>
     <Card>
-        <CardHeader>
-            <CardTitle>Customer List</CardTitle>
+        <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle>Customer List</CardTitle>
+              <CardDescription>View and manage all members in this gym.</CardDescription>
+            </div>
+             <Button variant="outline" onClick={handleDownloadCSV}>
+                <Download className="mr-2 h-4 w-4" />
+                Download CSV
+            </Button>
         </CardHeader>
         <CardContent>
             <div className="overflow-x-auto">

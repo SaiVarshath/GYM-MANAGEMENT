@@ -49,6 +49,7 @@ export default function LoginPage() {
         src="https://share.google.com/images/Br3ghbbbRtbEZg5qi"
         alt="Gym background"
         fill
+        sizes="100vw"
         className="object-cover z-0"
         data-ai-hint="gym background"
       />
@@ -56,7 +57,7 @@ export default function LoginPage() {
 
       <div className="z-20 flex flex-col items-center text-white">
         <div className="flex items-center gap-3 mb-6">
-          <Dumbbell className="h-10 w-10 text-black" />
+          <Dumbbell className="h-10 w-10 text-white" />
           <h1 className="text-4xl font-bold tracking-tight text-white">Kurnool Fitness Hub</h1>
         </div>
         <Card className="w-full max-w-sm shadow-2xl bg-white/10 backdrop-blur-lg border-white/20 text-white">

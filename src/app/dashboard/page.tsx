@@ -12,11 +12,12 @@ import {
   users as initialUsers,
   User,
 } from '@/lib/mock-data';
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { CustomerTable } from './components/customer-table';
 import { AttendanceManager } from './components/attendance-manager';
 import { useToast } from '@/hooks/use-toast';
+import { differenceInDays } from 'date-fns';
 
 export default function DashboardPage() {
   return (
@@ -41,6 +42,19 @@ function AdminDashboard() {
   const gymCustomers = useMemo(() => {
     return customers.filter((c) => c.gymId === user?.gymId);
   }, [customers, user?.gymId]);
+
+  useEffect(() => {
+    gymCustomers.forEach(customer => {
+      const daysRemaining = differenceInDays(customer.endDate, new Date());
+      if (daysRemaining >= 0 && daysRemaining <= 5) {
+        toast({
+          title: 'Plan Expiry-Alert',
+          description: `${customer.name}'s plan is expiring in ${daysRemaining + 1} day(s).`,
+          variant: 'destructive',
+        });
+      }
+    });
+  }, [gymCustomers, toast]);
 
   const handleCustomerSubmit = useCallback((customerData: Partial<Customer>, isNew: boolean) => {
     if (isNew) {

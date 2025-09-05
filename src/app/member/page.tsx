@@ -8,7 +8,9 @@ import { BillingDetails } from "./components/billing-details"
 import { WorkoutShowcase } from "./components/workout-showcase"
 import { AttendanceCalendar } from "./components/attendance-calendar"
 import { attendanceRecords as initialAttendance, customers as initialCustomers } from "@/lib/mock-data"
-import { useMemo, useState } from "react"
+import { useMemo, useState, useEffect } from "react"
+import { differenceInDays } from "date-fns"
+import { useToast } from "@/hooks/use-toast"
 
 export default function MemberPage() {
   return (
@@ -23,6 +25,7 @@ export default function MemberPage() {
 
 function MemberDashboard() {
   const { user } = useAuth();
+  const { toast } = useToast();
   // We use local state for customers and attendance that can be updated
   const [customers, setCustomers] = useState(initialCustomers);
   const [attendanceRecords, setAttendanceRecords] = useState(initialAttendance);
@@ -35,6 +38,19 @@ function MemberDashboard() {
     if (!customerData) return [];
     return attendanceRecords.filter(rec => rec.customerId === customerData.id);
   }, [customerData, attendanceRecords]);
+
+  useEffect(() => {
+    if (customerData) {
+      const daysRemaining = differenceInDays(customerData.endDate, new Date());
+       if (daysRemaining >= 0 && daysRemaining <= 5) {
+        toast({
+          title: 'Plan Expiry-Alert',
+          description: `Your plan is expiring in ${daysRemaining + 1} day(s).`,
+          variant: 'destructive',
+        });
+      }
+    }
+  }, [customerData, toast]);
 
 
   if (!user || !customerData) {

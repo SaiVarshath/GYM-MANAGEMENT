@@ -9,12 +9,14 @@ import { useToast } from '@/hooks/use-toast';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
+import { downloadAsCSV } from '@/lib/csv-utils';
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Download } from 'lucide-react';
 
 const addGymSchema = z.object({
   gymName: z.string().min(3, 'Gym name must be at least 3 characters.'),
@@ -75,6 +77,15 @@ function DeveloperDashboard() {
     adminForm.reset();
   };
 
+  const handleDownloadGyms = () => {
+    downloadAsCSV(gyms, 'gyms.csv');
+  };
+
+  const handleDownloadAdmins = () => {
+    const admins = users.filter(u => u.role === 'admin').map(({ password, ...rest }) => rest);
+    downloadAsCSV(admins, 'admins.csv');
+  };
+
   if (!user) {
     return <p>Loading...</p>;
   }
@@ -87,7 +98,7 @@ function DeveloperDashboard() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
           {/* Add New Gym Card */}
-          <Card className="md:col-span-2">
+          <Card>
             <CardHeader>
               <CardTitle>Add New Gym</CardTitle>
               <CardDescription>Create a new gym location.</CardDescription>
@@ -115,7 +126,7 @@ function DeveloperDashboard() {
           </Card>
 
           {/* Add New Admin Card */}
-          <Card className="md:col-span-2">
+          <Card>
             <CardHeader>
               <CardTitle>Add New Admin</CardTitle>
               <CardDescription>Create an admin account for a gym.</CardDescription>
@@ -176,6 +187,24 @@ function DeveloperDashboard() {
                   <Button type="submit">Add Admin</Button>
                 </form>
               </Form>
+            </CardContent>
+          </Card>
+
+           {/* Download Data Card */}
+           <Card className="md:col-span-2">
+            <CardHeader>
+              <CardTitle>Download Data</CardTitle>
+              <CardDescription>Export gym and admin information as CSV files.</CardDescription>
+            </CardHeader>
+            <CardContent className="flex gap-4">
+              <Button variant="outline" onClick={handleDownloadGyms}>
+                <Download className="mr-2 h-4 w-4" />
+                Download Gyms CSV
+              </Button>
+              <Button variant="outline" onClick={handleDownloadAdmins}>
+                <Download className="mr-2 h-4 w-4" />
+                Download Admins CSV
+              </Button>
             </CardContent>
           </Card>
         </div>
