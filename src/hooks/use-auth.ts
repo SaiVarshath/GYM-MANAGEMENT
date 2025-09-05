@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
-import { User, Customer, Gym, customers as mockCustomers, gyms, users as mockUsers } from '@/lib/mock-data'
+import { User, Customer, Gym, customers as mockCustomers, gyms as mockGyms, users as mockUsers } from '@/lib/mock-data'
 
 type AuthUser = User & { customerData?: Customer, gym?: Gym }
 
@@ -10,6 +10,7 @@ export function useAuth() {
   const [user, setUser] = useState<AuthUser | null>(null)
   const [customers, setCustomers] = useState(mockCustomers);
   const [users, setUsers] = useState(mockUsers);
+  const [gyms, setGyms] = useState(mockGyms);
   const router = useRouter()
 
   useEffect(() => {
@@ -32,7 +33,7 @@ export function useAuth() {
       // Handle case where localStorage is not available or data is corrupt
       router.replace('/login')
     }
-  }, [router, customers])
+  }, [router, customers, gyms])
 
   const logout = useCallback(() => {
     localStorage.removeItem('user')
@@ -79,5 +80,5 @@ export function useAuth() {
   }
 
 
-  return { user, logout, updateUserInMockData, updateCustomerPlan, customers, setCustomers, users, setUsers }
+  return { user, logout, updateUserInMockData, updateCustomerPlan, customers, setCustomers, users, setUsers, gyms, setGyms }
 }

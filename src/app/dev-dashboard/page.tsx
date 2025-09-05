@@ -3,8 +3,7 @@
 import { AppHeader } from '@/components/shared/header';
 import AuthWrapper from '@/components/auth-wrapper';
 import { useAuth } from '@/hooks/use-auth';
-import { gyms as initialGyms, users as initialUsers, Gym, User } from '@/lib/mock-data';
-import { useState } from 'react';
+import { type Gym, type User } from '@/lib/mock-data';
 import { useToast } from '@/hooks/use-toast';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -40,10 +39,8 @@ export default function DevDashboardPage() {
 }
 
 function DeveloperDashboard() {
-  const { user } = useAuth();
+  const { user, users, setUsers, gyms, setGyms } = useAuth();
   const { toast } = useToast();
-  const [gyms, setGyms] = useState<Gym[]>(initialGyms);
-  const [users, setUsers] = useState<User[]>(initialUsers);
 
   const gymForm = useForm<z.infer<typeof addGymSchema>>({
     resolver: zodResolver(addGymSchema),
