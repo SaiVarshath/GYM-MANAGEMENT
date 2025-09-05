@@ -45,8 +45,8 @@ export default function LoginPage() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-4">
       <div className="flex items-center gap-3 mb-6">
-        <Dumbbell className="h-10 w-10 text-primary" />
-        <h1 className="text-4xl font-bold tracking-tight text-primary">Fitness Hub</h1>
+        <Dumbbell className="h-10 w-10 text-foreground" />
+        <h1 className="text-4xl font-bold tracking-tight text-foreground">Fitness Hub</h1>
       </div>
       <Card className="w-full max-w-sm shadow-2xl">
         <CardHeader>
