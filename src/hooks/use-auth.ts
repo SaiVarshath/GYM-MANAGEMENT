@@ -2,8 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
-import type { User, Customer, Gym } from '@/lib/mock-data'
-import { customers, gyms } from '@/lib/mock-data'
+import { User, Customer, Gym, customers, gyms, users } from '@/lib/mock-data'
 
 type AuthUser = User & { customerData?: Customer, gym?: Gym }
 
@@ -39,5 +38,39 @@ export function useAuth() {
     router.replace('/login')
   }, [router])
 
-  return { user, logout }
+  const updateUserInMockData = (updatedUser: Partial<User>) => {
+    const userIndex = users.findIndex(u => u.username === updatedUser.username);
+    if(userIndex !== -1) {
+      const customerIndex = customers.findIndex(c => c.username === updatedUser.username);
+      if(customerIndex !== -1 && updatedUser.gymId) {
+        customers[customerIndex].gymId = updatedUser.gymId;
+      }
+    }
+  };
+  
+  const updateCustomerPlan = (customerId: string, plan: string, pricing: number) => {
+    const customerIndex = customers.findIndex(c => c.id === customerId);
+    if(customerIndex !== -1) {
+        customers[customerIndex].plan = plan as any;
+        customers[customerIndex].pricing = pricing;
+
+        // Force a re-render by updating the user state
+        setUser(prevUser => {
+            if (prevUser && prevUser.customerData?.id === customerId) {
+                return {
+                    ...prevUser,
+                    customerData: {
+                        ...prevUser.customerData,
+                        plan: plan as any,
+                        pricing: pricing
+                    }
+                }
+            }
+            return prevUser;
+        })
+    }
+  }
+
+
+  return { user, logout, updateUserInMockData, updateCustomerPlan }
 }

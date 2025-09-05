@@ -9,8 +9,10 @@ import {
   Customer,
   attendanceRecords as initialAttendance,
   AttendanceRecord,
+  users as initialUsers,
+  User,
 } from '@/lib/mock-data';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { CustomerTable } from './components/customer-table';
 import { AttendanceManager } from './components/attendance-manager';
@@ -28,9 +30,10 @@ export default function DashboardPage() {
 }
 
 function AdminDashboard() {
-  const { user } = useAuth();
+  const { user, updateUserInMockData } = useAuth();
   const { toast } = useToast();
   const [customers, setCustomers] = useState<Customer[]>(initialCustomers);
+  const [users, setUsers] = useState<User[]>(initialUsers);
   const [attendanceRecords, setAttendanceRecords] =
     useState<AttendanceRecord[]>(initialAttendance);
   const [showCustomerList, setShowCustomerList] = useState(false);
@@ -39,20 +42,38 @@ function AdminDashboard() {
     return customers.filter((c) => c.gymId === user?.gymId);
   }, [customers, user?.gymId]);
 
-  const handleFormSubmit = (customerData: Partial<Customer>) => {
-    // Add new customer
-    const newCustomer: Customer = {
-      id: (customers.length + 1).toString(),
-      username: customerData.name!.toLowerCase().replace(/\s/g, ''),
-      ...customerData,
-    } as Customer;
+  const handleCustomerSubmit = useCallback((customerData: Partial<Customer>, isNew: boolean) => {
+    if (isNew) {
+      // Add new customer
+      const newCustomer: Customer = {
+        id: `c${customers.length + 1}`,
+        ...customerData,
+      } as Customer;
 
-    setCustomers((prev) => [...prev, newCustomer]);
-    toast({
-      title: 'Customer Added',
-      description: `${newCustomer.name} has been added to the system.`,
-    });
-  };
+      setCustomers((prev) => [...prev, newCustomer]);
+      
+      const newUser: User = {
+        username: newCustomer.username,
+        password: customerData.password,
+        role: 'customer',
+        gymId: newCustomer.gymId,
+      }
+      setUsers(prev => [...prev, newUser]);
+
+      toast({
+        title: 'Customer Added',
+        description: `${newCustomer.name} has been added to the system.`,
+      });
+    } else {
+      // Update existing customer
+      setCustomers(prev => prev.map(c => c.id === customerData.id ? { ...c, ...customerData } : c));
+      updateUserInMockData({ username: customerData.username!, role: 'customer', gymId: customerData.gymId });
+      toast({
+        title: 'Customer Updated',
+        description: `${customerData.name}'s details have been updated.`,
+      });
+    }
+  }, [customers.length, toast, updateUserInMockData]);
 
   const handleAttendanceSubmit = (records: AttendanceRecord[]) => {
     setAttendanceRecords(prev => {
@@ -89,7 +110,7 @@ function AdminDashboard() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-1">
-            <CustomerForm onSubmit={handleFormSubmit} />
+             <CustomerForm onSubmit={handleCustomerSubmit} />
           </div>
           <div className="lg:col-span-2">
             <AttendanceManager customers={gymCustomers} onSubmit={handleAttendanceSubmit} />
@@ -102,7 +123,15 @@ function AdminDashboard() {
           </Button>
         </div>
 
-        {showCustomerList && <CustomerTable customers={gymCustomers} setCustomers={setCustomers} />}
+        {showCustomerList && (
+          <CustomerTable 
+            customers={gymCustomers} 
+            setCustomers={setCustomers} 
+            attendanceRecords={attendanceRecords}
+            setAttendanceRecords={setAttendanceRecords}
+            onUpdateCustomer={handleCustomerSubmit}
+          />
+        )}
       </div>
     </main>
   );

@@ -21,19 +21,33 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
-import { type Customer } from '@/lib/mock-data'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { type Customer, type AttendanceRecord } from '@/lib/mock-data'
 import { Badge } from '@/components/ui/badge'
-import { Trash2 } from 'lucide-react'
+import { Trash2, Edit, CalendarDays } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { CustomerForm } from './customer-form'
+import { MonthlyAttendance } from './monthly-attendance'
 
 type CustomerTableProps = {
     customers: Customer[];
+    attendanceRecords: AttendanceRecord[];
     setCustomers: React.Dispatch<React.SetStateAction<Customer[]>>;
+    setAttendanceRecords: React.Dispatch<React.SetStateAction<AttendanceRecord[]>>;
+    onUpdateCustomer: (customerData: Partial<Customer>, isNew: boolean) => void;
 }
 
-export function CustomerTable({ customers, setCustomers }: CustomerTableProps) {
+export function CustomerTable({ customers, attendanceRecords, setCustomers, setAttendanceRecords, onUpdateCustomer }: CustomerTableProps) {
   const { toast } = useToast()
+  const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
+  const [viewingAttendance, setViewingAttendance] = useState<Customer | null>(null);
+
 
   const handleDelete = (customerId: string) => {
     setCustomers((prev) => prev.filter((c) => c.id !== customerId))
@@ -43,7 +57,16 @@ export function CustomerTable({ customers, setCustomers }: CustomerTableProps) {
     })
   }
 
+  const handleEditClose = () => {
+    setEditingCustomer(null);
+  }
+
+  const handleAttendanceClose = () => {
+    setViewingAttendance(null);
+  }
+
   return (
+    <>
     <Card>
         <CardHeader>
             <CardTitle>Customer List</CardTitle>
@@ -78,26 +101,34 @@ export function CustomerTable({ customers, setCustomers }: CustomerTableProps) {
                         <TableCell>{customer.phone}</TableCell>
                         <TableCell className="text-right">
                         <div className="flex gap-2 justify-end">
-                        <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                            <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
-                                <Trash2 className="h-4 w-4" />
-                                <span className="sr-only">Delete</span>
-                            </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                            <AlertDialogHeader>
-                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                This action cannot be undone. This will permanently delete {customer.name}'s account.
-                                </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                <AlertDialogAction onClick={() => handleDelete(customer.id)} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
-                            </AlertDialogFooter>
-                            </AlertDialogContent>
-                        </AlertDialog>
+                          <Button variant="ghost" size="icon" onClick={() => setViewingAttendance(customer)}>
+                              <CalendarDays className="h-4 w-4" />
+                              <span className="sr-only">Attendance</span>
+                          </Button>
+                          <Button variant="ghost" size="icon" onClick={() => setEditingCustomer(customer)}>
+                            <Edit className="h-4 w-4" />
+                            <span className="sr-only">Edit</span>
+                          </Button>
+                          <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                              <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                                  <Trash2 className="h-4 w-4" />
+                                  <span className="sr-only">Delete</span>
+                              </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                              <AlertDialogHeader>
+                                  <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                  This action cannot be undone. This will permanently delete {customer.name}'s account.
+                                  </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                  <AlertDialogAction onClick={() => handleDelete(customer.id)} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                              </AlertDialogFooter>
+                              </AlertDialogContent>
+                          </AlertDialog>
                         </div>
                         </TableCell>
                     </TableRow>
@@ -107,5 +138,33 @@ export function CustomerTable({ customers, setCustomers }: CustomerTableProps) {
             </div>
         </CardContent>
     </Card>
+
+    {editingCustomer && (
+      <Dialog open={!!editingCustomer} onOpenChange={(open) => !open && handleEditClose()}>
+        <DialogContent className="max-w-3xl">
+          <CustomerForm
+              onSubmit={onUpdateCustomer}
+              customer={editingCustomer}
+              onClose={handleEditClose}
+            />
+        </DialogContent>
+      </Dialog>
+    )}
+
+    {viewingAttendance && (
+        <Dialog open={!!viewingAttendance} onOpenChange={(open) => !open && handleAttendanceClose()}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>Monthly Attendance: {viewingAttendance.name}</DialogTitle>
+            </DialogHeader>
+            <MonthlyAttendance 
+              customer={viewingAttendance}
+              records={attendanceRecords.filter(r => r.customerId === viewingAttendance.id)}
+              setRecords={setAttendanceRecords}
+            />
+          </DialogContent>
+        </Dialog>
+      )}
+    </>
   )
 }

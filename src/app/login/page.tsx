@@ -46,7 +46,7 @@ export default function LoginPage() {
   return (
      <main className="relative flex min-h-screen flex-col items-center justify-center p-4">
       <Image
-        src="https://picsum.photos/1920/1080"
+        src="https://share.google.com/images/Br3ghbbbRtbEZg5qi"
         alt="Gym background"
         fill
         className="object-cover z-0"
@@ -56,8 +56,8 @@ export default function LoginPage() {
 
       <div className="z-20 flex flex-col items-center text-white">
         <div className="flex items-center gap-3 mb-6">
-          <Dumbbell className="h-10 w-10" />
-          <h1 className="text-4xl font-bold tracking-tight">Fitness Hub</h1>
+          <Dumbbell className="h-10 w-10 text-black" />
+          <h1 className="text-4xl font-bold tracking-tight text-white">Kurnool Fitness Hub</h1>
         </div>
         <Card className="w-full max-w-sm shadow-2xl bg-white/10 backdrop-blur-lg border-white/20 text-white">
           <CardHeader>

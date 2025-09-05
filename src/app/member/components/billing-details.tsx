@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress"
 import type { Customer } from "@/lib/mock-data"
 import { differenceInDays, format } from "date-fns"
-import { CalendarDays, CircleDollarSign } from "lucide-react"
+import { CalendarDays, CircleDollarSign, IndianRupee } from "lucide-react"
 
 type BillingDetailsProps = {
   customer: Customer
@@ -23,7 +23,7 @@ export function BillingDetails({ customer }: BillingDetailsProps) {
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="flex items-center gap-4">
-          <CircleDollarSign className="h-8 w-8 text-muted-foreground" />
+          <IndianRupee className="h-8 w-8 text-muted-foreground" />
           <div>
             <p className="text-sm text-muted-foreground">Plan</p>
             <p className="font-semibold text-lg">{customer.plan} - ₹{customer.pricing}/month</p>

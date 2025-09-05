@@ -10,7 +10,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: 'Fitness Hub',
+  title: 'Kurnool Fitness Hub',
   description: 'Your one-stop solution for gym management.',
 };
 

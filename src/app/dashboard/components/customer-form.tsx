@@ -22,50 +22,74 @@ import {
 } from "@/components/ui/select"
 import { useAuth } from '@/hooks/use-auth'
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card'
-
+import type { Customer } from '@/lib/mock-data'
+import { workouts } from '@/lib/mock-data'
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
+  username: z.string().min(3, 'Username must be at least 3 characters.'),
+  password: z.string().min(6, 'Password must be at least 6 characters.'),
   phone: z.string().min(10, 'Phone number must be valid.'),
-  plan: z.enum(['Basic', 'Premium', 'CrossFit']),
+  plan: z.string().min(1, 'Please select a plan.'),
   pricing: z.coerce.number().min(0, 'Pricing must be a positive number.'),
   startDate: z.string().refine((val) => !isNaN(Date.parse(val)), { message: "Invalid date" }),
   endDate: z.string().refine((val) => !isNaN(Date.parse(val)), { message: "Invalid date" }),
 })
 
 type CustomerFormProps = {
-  onSubmit: (data: Partial<Customer>) => void
+  onSubmit: (data: Partial<Customer>, isNew: boolean) => void;
+  customer?: Customer | null;
+  onClose?: () => void;
 }
 
-export function CustomerForm({ onSubmit }: CustomerFormProps) {
+export function CustomerForm({ onSubmit, customer, onClose }: CustomerFormProps) {
   const { user } = useAuth();
+  const isEditing = !!customer;
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      name: '',
-      phone: '',
-      plan: 'Basic',
-      pricing: 0,
-      startDate: '',
-      endDate: '',
+      name: customer?.name || '',
+      username: customer?.username || '',
+      password: '',
+      phone: customer?.phone || '',
+      plan: customer?.plan || '',
+      pricing: customer?.pricing || 0,
+      startDate: customer?.startDate ? customer.startDate.toISOString().split('T')[0] : '',
+      endDate: customer?.endDate ? customer.endDate.toISOString().split('T')[0] : '',
     },
   })
 
   const handleSubmit = (values: z.infer<typeof formSchema>) => {
     onSubmit({
       ...values,
-      gymId: user?.gymId,
+      id: customer?.id,
+      gymId: customer?.gymId || user?.gymId,
       startDate: new Date(values.startDate),
       endDate: new Date(values.endDate),
-    })
-    form.reset();
+    }, !isEditing);
+    
+    if (onClose) {
+      onClose();
+    } else {
+      form.reset({
+        name: '',
+        username: '',
+        password: '',
+        phone: '',
+        plan: '',
+        pricing: 0,
+        startDate: '',
+        endDate: '',
+      });
+    }
   }
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Add New Customer</CardTitle>
-        <CardDescription>Enter the details for the new member.</CardDescription>
+        <CardTitle>{isEditing ? 'Edit Customer' : 'Add New Customer'}</CardTitle>
+        <CardDescription>{isEditing ? 'Update the details for the member.' : 'Enter the details for the new member.'}</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -83,6 +107,32 @@ export function CustomerForm({ onSubmit }: CustomerFormProps) {
                 </FormItem>
               )}
             />
+            <FormField
+              control={form.control}
+              name="username"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Username</FormLabel>
+                  <FormControl>
+                    <Input placeholder="johndoe" {...field} disabled={isEditing} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             {!isEditing && <FormField
+              control={form.control}
+              name="password"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Password</FormLabel>
+                  <FormControl>
+                    <Input type="password" placeholder="******" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />}
             <FormField
               control={form.control}
               name="phone"
@@ -109,9 +159,7 @@ export function CustomerForm({ onSubmit }: CustomerFormProps) {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="Basic">Basic</SelectItem>
-                      <SelectItem value="Premium">Premium</SelectItem>
-                      <SelectItem value="CrossFit">CrossFit</SelectItem>
+                      {workouts.map(w => <SelectItem key={w.id} value={w.name}>{w.name}</SelectItem>)}
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -131,35 +179,40 @@ export function CustomerForm({ onSubmit }: CustomerFormProps) {
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="startDate"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Start Date</FormLabel>
-                  <FormControl>
-                    <Input type="date" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="endDate"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>End Date</FormLabel>
-                  <FormControl>
-                    <Input type="date" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <Button type="submit" className="w-full">
-              Create Customer
-            </Button>
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="startDate"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Start Date</FormLabel>
+                    <FormControl>
+                      <Input type="date" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="endDate"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>End Date</FormLabel>
+                    <FormControl>
+                      <Input type="date" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <div className="flex gap-2 justify-end pt-4">
+              {onClose && <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>}
+              <Button type="submit">
+                {isEditing ? 'Save Changes' : 'Create Customer'}
+              </Button>
+            </div>
           </form>
         </Form>
       </CardContent>

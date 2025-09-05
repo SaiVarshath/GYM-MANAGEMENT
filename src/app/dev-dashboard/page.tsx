@@ -85,9 +85,9 @@ function DeveloperDashboard() {
         <h1 className="text-3xl font-bold tracking-tight mb-2">Developer Dashboard</h1>
         <p className="text-muted-foreground mb-8">Manage gyms and administrators.</p>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
           {/* Add New Gym Card */}
-          <Card>
+          <Card className="md:col-span-2">
             <CardHeader>
               <CardTitle>Add New Gym</CardTitle>
               <CardDescription>Create a new gym location.</CardDescription>
@@ -115,7 +115,7 @@ function DeveloperDashboard() {
           </Card>
 
           {/* Add New Admin Card */}
-          <Card>
+          <Card className="md:col-span-2">
             <CardHeader>
               <CardTitle>Add New Admin</CardTitle>
               <CardDescription>Create an admin account for a gym.</CardDescription>

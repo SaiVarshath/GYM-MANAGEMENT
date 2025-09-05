@@ -7,8 +7,8 @@ import { AttendanceStreak } from "./components/attendance-streak"
 import { BillingDetails } from "./components/billing-details"
 import { WorkoutShowcase } from "./components/workout-showcase"
 import { AttendanceCalendar } from "./components/attendance-calendar"
-import { attendanceRecords } from "@/lib/mock-data"
-import { useMemo } from "react"
+import { attendanceRecords as initialAttendance, customers as initialCustomers } from "@/lib/mock-data"
+import { useMemo, useState } from "react"
 
 export default function MemberPage() {
   return (
@@ -22,15 +22,22 @@ export default function MemberPage() {
 }
 
 function MemberDashboard() {
-  const { user } = useAuth()
+  const { user } = useAuth();
+  // We use local state for customers and attendance that can be updated
+  const [customers, setCustomers] = useState(initialCustomers);
+  const [attendanceRecords, setAttendanceRecords] = useState(initialAttendance);
+
+  const customerData = useMemo(() => {
+    return customers.find(c => c.username === user?.username);
+  }, [customers, user?.username]);
 
   const customerAttendance = useMemo(() => {
-    if (!user || !user.customerData) return [];
-    return attendanceRecords.filter(rec => rec.customerId === user.customerData!.id);
-  }, [user]);
+    if (!customerData) return [];
+    return attendanceRecords.filter(rec => rec.customerId === customerData.id);
+  }, [customerData, attendanceRecords]);
 
 
-  if (!user || !user.customerData) {
+  if (!user || !customerData) {
     return (
         <div className="flex-1 flex items-center justify-center">
             <p>Loading member data...</p>
@@ -41,7 +48,7 @@ function MemberDashboard() {
   return (
     <main className="flex-1 p-4 md:p-8 lg:p-10">
       <div className="container mx-auto">
-        <h1 className="text-3xl font-bold tracking-tight mb-2">Welcome, {user.customerData.name}!</h1>
+        <h1 className="text-3xl font-bold tracking-tight mb-2">Welcome, {customerData.name}!</h1>
         <p className="text-muted-foreground mb-8">Here's your fitness journey at a glance. Keep up the great work!</p>
         
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
@@ -49,7 +56,7 @@ function MemberDashboard() {
             <AttendanceStreak attendanceRecords={customerAttendance} />
           </div>
           <div className="lg:col-span-2">
-            <BillingDetails customer={user.customerData} />
+            <BillingDetails customer={customerData} />
           </div>
           <div className="md:col-span-2 lg:col-span-3">
              <AttendanceCalendar attendanceRecords={customerAttendance} />

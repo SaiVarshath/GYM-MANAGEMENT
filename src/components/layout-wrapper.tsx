@@ -10,7 +10,7 @@ export default function LayoutWrapper({
   return (
     <div className="relative min-h-screen">
       <Image
-        src="https://picsum.photos/1920/1280"
+        src="https://share.google.com/images/0OfY9Djnp1P5AuGgu"
         alt="Abstract background"
         fill
         className="object-cover z-0"
