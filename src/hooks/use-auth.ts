@@ -28,91 +28,92 @@ export function useAuth() {
   const router = useRouter()
 
   const fetchData = useCallback(async () => {
-    setLoading(true);
     try {
-      let usersData: User[], customersData: Customer[], gymsData: Gym[];
-
       const [usersSnap, customersSnap, gymsSnap] = await Promise.all([
         getDocs(collection(db, 'users')),
         getDocs(collection(db, 'customers')),
         getDocs(collection(db, 'gyms')),
       ]);
 
-      usersData = usersSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as User));
-      customersData = customersSnap.docs.map(doc => {
-        const data = doc.data();
-        return {
-          id: doc.id,
-          ...data,
-          startDate: data.startDate.toDate(),
-          endDate: data.endDate.toDate(),
-        } as Customer;
-      });
-      gymsData = gymsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Gym));
-      
+      let usersData: User[], customersData: Customer[], gymsData: Gym[];
+
       // Seed initial data if collections are empty
-      if (usersSnap.empty) {
+      if (usersSnap.empty || customersSnap.empty || gymsSnap.empty) {
+        // Clear collections to ensure a clean seed
+        const collections = ['users', 'customers', 'gyms'];
+        for (const coll of collections) {
+            const snap = await getDocs(collection(db, coll));
+            for (const docSnap of snap.docs) {
+                await deleteDoc(doc(db, coll, docSnap.id));
+            }
+        }
+        
         for (const user of mockUsers) {
           const { ...userData } = user;
           await addDoc(collection(db, 'users'), userData);
         }
-        usersData = mockUsers;
-      }
-       if (customersSnap.empty) {
         for (const customer of mockCustomers) {
           const { id, ...customerData } = customer;
           await setDoc(doc(db, 'customers', id), customerData);
         }
-        customersData = mockCustomers;
-      }
-       if (gymsSnap.empty) {
         for (const gym of mockGyms) {
           const { id, ...gymData } = gym;
           await setDoc(doc(db, 'gyms', id), gymData);
         }
+        
+        // Use mock data directly for the initial state
+        usersData = mockUsers;
+        customersData = mockCustomers;
         gymsData = mockGyms;
+      } else {
+         usersData = usersSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as User));
+         customersData = customersSnap.docs.map(doc => {
+            const data = doc.data();
+            return {
+            id: doc.id,
+            ...data,
+            startDate: data.startDate.toDate(),
+            endDate: data.endDate.toDate(),
+            } as Customer;
+        });
+        gymsData = gymsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Gym));
       }
 
       setUsers(usersData);
       setCustomers(customersData);
       setGyms(gymsData);
 
+      // NOW that data is loaded, check for logged in user
+      const userString = localStorage.getItem('user');
+      if (userString) {
+        const parsedUser: User = JSON.parse(userString);
+        const userGym = gymsData.find(g => g.id === parsedUser.gymId);
+
+        if (parsedUser.role === 'customer') {
+          const customerData = customersData.find(c => c.username === parsedUser.username);
+          setUser({ ...parsedUser, customerData, gym: userGym });
+        } else {
+          setUser({ ...parsedUser, gym: userGym });
+        }
+      } else {
+          if (router) {
+            router.replace('/login');
+          }
+      }
     } catch (e) {
       console.error("Error fetching data: ", e);
+      if (router) {
+         router.replace('/login')
+      }
+    } finally {
+        setLoading(false);
     }
-    setLoading(false);
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     fetchData();
   }, [fetchData]);
 
-
-  useEffect(() => {
-    if (loading) return;
-    try {
-      const userString = localStorage.getItem('user')
-      if (userString) {
-        const parsedUser: User = JSON.parse(userString)
-        const userGym = gyms.find(g => g.id === parsedUser.gymId);
-
-        if (parsedUser.role === 'customer') {
-            const customerData = customers.find(c => c.username === parsedUser.username);
-            setUser({ ...parsedUser, customerData, gym: userGym });
-        } else {
-            setUser({ ...parsedUser, gym: userGym })
-        }
-      } else {
-        if (router) {
-            router.replace('/login')
-        }
-      }
-    } catch (error) {
-       if (router) {
-         router.replace('/login')
-       }
-    }
-  }, [router, customers, gyms, loading])
 
   const logout = useCallback(() => {
     localStorage.removeItem('user')
@@ -133,9 +134,12 @@ export function useAuth() {
   };
 
   const deleteCustomer = async (customerId: string) => {
+    const customerToDelete = customers.find(c => c.id === customerId);
+    if (!customerToDelete) return;
+
     await deleteDoc(doc(db, 'customers', customerId));
     // Also delete the corresponding user login
-    const userToDelete = users.find(u => u.username === customers.find(c=>c.id === customerId)?.username);
+    const userToDelete = users.find(u => u.username === customerToDelete.username);
     if (userToDelete && userToDelete.id) {
       await deleteDoc(doc(db, 'users', userToDelete.id));
     }
