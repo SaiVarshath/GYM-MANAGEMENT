@@ -44,8 +44,8 @@ export function AttendanceManager({ customers, onSubmit }: AttendanceManagerProp
       </CardHeader>
       <CardContent>
         <div className="space-y-4 max-h-96 overflow-y-auto pr-2">
-          {customers.map(customer => (
-            <div key={customer.id} className="flex items-center justify-between p-2 rounded-md border">
+          {customers.map((customer, index) => (
+            <div key={`${customer.id}-${index}`} className="flex items-center justify-between p-2 rounded-md border">
               <Label htmlFor={`attendance-${customer.id}`} className="text-sm font-medium">
                 {customer.name}
               </Label>
