@@ -30,14 +30,16 @@ export function useAuth() {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
+      let usersData: User[], customersData: Customer[], gymsData: Gym[];
+
       const [usersSnap, customersSnap, gymsSnap] = await Promise.all([
         getDocs(collection(db, 'users')),
         getDocs(collection(db, 'customers')),
         getDocs(collection(db, 'gyms')),
       ]);
 
-      const usersData = usersSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as User));
-      const customersData = customersSnap.docs.map(doc => {
+      usersData = usersSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as User));
+      customersData = customersSnap.docs.map(doc => {
         const data = doc.data();
         return {
           id: doc.id,
@@ -46,32 +48,34 @@ export function useAuth() {
           endDate: data.endDate.toDate(),
         } as Customer;
       });
-      const gymsData = gymsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Gym));
+      gymsData = gymsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Gym));
       
       // Seed initial data if collections are empty
-      if (usersData.length === 0) {
+      if (usersSnap.empty) {
         for (const user of mockUsers) {
           const { ...userData } = user;
           await addDoc(collection(db, 'users'), userData);
         }
+        usersData = mockUsers;
       }
-       if (customersData.length === 0) {
+       if (customersSnap.empty) {
         for (const customer of mockCustomers) {
           const { id, ...customerData } = customer;
           await setDoc(doc(db, 'customers', id), customerData);
         }
+        customersData = mockCustomers;
       }
-       if (gymsData.length === 0) {
+       if (gymsSnap.empty) {
         for (const gym of mockGyms) {
           const { id, ...gymData } = gym;
           await setDoc(doc(db, 'gyms', id), gymData);
         }
+        gymsData = mockGyms;
       }
 
-
-      setUsers(usersData.length > 0 ? usersData : mockUsers);
-      setCustomers(customersData.length > 0 ? customersData : mockCustomers);
-      setGyms(gymsData.length > 0 ? gymsData : mockGyms);
+      setUsers(usersData);
+      setCustomers(customersData);
+      setGyms(gymsData);
 
     } catch (e) {
       console.error("Error fetching data: ", e);
