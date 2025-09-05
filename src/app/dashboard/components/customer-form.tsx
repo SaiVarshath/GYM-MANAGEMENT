@@ -24,11 +24,12 @@ import { useAuth } from '@/hooks/use-auth'
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card'
 import type { Customer } from '@/lib/mock-data'
 import { workouts } from '@/lib/mock-data'
+import { useEffect } from 'react'
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   username: z.string().min(3, 'Username must be at least 3 characters.'),
-  password: z.string().min(6, 'Password must be at least 6 characters.'),
+  password: z.string().min(6, 'Password must be at least 6 characters.').optional(),
   phone: z.string().min(10, 'Phone number must be valid.'),
   plan: z.string().min(1, 'Please select a plan.'),
   pricing: z.coerce.number().min(0, 'Pricing must be a positive number.'),
@@ -60,14 +61,33 @@ export function CustomerForm({ onSubmit, customer, onClose }: CustomerFormProps)
     },
   })
 
+  const selectedPlan = form.watch('plan');
+
+  useEffect(() => {
+    const workout = workouts.find(w => w.name === selectedPlan);
+    if (workout) {
+      form.setValue('pricing', workout.price);
+    }
+  }, [selectedPlan, form]);
+
+
   const handleSubmit = (values: z.infer<typeof formSchema>) => {
-    onSubmit({
+    const submissionData: Partial<Customer> = {
       ...values,
       id: customer?.id,
       gymId: customer?.gymId || user?.gymId,
       startDate: new Date(values.startDate),
       endDate: new Date(values.endDate),
-    }, !isEditing);
+    };
+
+    if (isEditing) {
+      // Don't include password if it's not being changed
+      if (!values.password) {
+        delete submissionData.password;
+      }
+    }
+
+    onSubmit(submissionData, !isEditing);
     
     if (onClose) {
       onClose();
@@ -120,19 +140,19 @@ export function CustomerForm({ onSubmit, customer, onClose }: CustomerFormProps)
                 </FormItem>
               )}
             />
-             {!isEditing && <FormField
+             <FormField
               control={form.control}
               name="password"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Password</FormLabel>
                   <FormControl>
-                    <Input type="password" placeholder="******" {...field} />
+                    <Input type="password" placeholder={isEditing ? 'Set new password' : '******'} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
-            />}
+            />
             <FormField
               control={form.control}
               name="phone"
@@ -173,7 +193,7 @@ export function CustomerForm({ onSubmit, customer, onClose }: CustomerFormProps)
                 <FormItem>
                   <FormLabel>Pricing (₹/month)</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="1000" {...field} />
+                    <Input type="number" placeholder="1000" {...field} disabled />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

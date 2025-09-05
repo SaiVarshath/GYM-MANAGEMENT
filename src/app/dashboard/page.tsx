@@ -31,10 +31,8 @@ export default function DashboardPage() {
 }
 
 function AdminDashboard() {
-  const { user, updateUserInMockData } = useAuth();
+  const { user, updateUserInMockData, customers, setCustomers, users, setUsers } = useAuth();
   const { toast } = useToast();
-  const [customers, setCustomers] = useState<Customer[]>(initialCustomers);
-  const [users, setUsers] = useState<User[]>(initialUsers);
   const [attendanceRecords, setAttendanceRecords] =
     useState<AttendanceRecord[]>(initialAttendance);
   const [showCustomerList, setShowCustomerList] = useState(false);
@@ -58,6 +56,14 @@ function AdminDashboard() {
 
   const handleCustomerSubmit = useCallback((customerData: Partial<Customer>, isNew: boolean) => {
     if (isNew) {
+      if (!customerData.password) {
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: 'Password is required for new customers.',
+        });
+        return;
+      }
       // Add new customer
       const newCustomer: Customer = {
         id: `c${customers.length + 1}`,
@@ -81,13 +87,20 @@ function AdminDashboard() {
     } else {
       // Update existing customer
       setCustomers(prev => prev.map(c => c.id === customerData.id ? { ...c, ...customerData } : c));
-      updateUserInMockData({ username: customerData.username!, role: 'customer', gymId: customerData.gymId });
+      
+      if(customerData.password) {
+        const userToUpdate = users.find(u => u.username === customerData.username);
+        if (userToUpdate) {
+          updateUserInMockData({ ...userToUpdate, password: customerData.password });
+        }
+      }
+      
       toast({
         title: 'Customer Updated',
         description: `${customerData.name}'s details have been updated.`,
       });
     }
-  }, [customers.length, toast, updateUserInMockData]);
+  }, [customers.length, toast, updateUserInMockData, setCustomers, setUsers, users]);
 
   const handleAttendanceSubmit = (records: AttendanceRecord[]) => {
     setAttendanceRecords(prev => {

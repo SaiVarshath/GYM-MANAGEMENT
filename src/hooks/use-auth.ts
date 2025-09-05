@@ -79,5 +79,5 @@ export function useAuth() {
   }
 
 
-  return { user, logout, updateUserInMockData, updateCustomerPlan }
+  return { user, logout, updateUserInMockData, updateCustomerPlan, customers, setCustomers, users, setUsers }
 }
