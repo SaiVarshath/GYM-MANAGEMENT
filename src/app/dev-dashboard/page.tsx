@@ -16,8 +16,6 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Download, Dumbbell } from 'lucide-react';
-import { addDoc, collection, doc, setDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
 
 const addGymSchema = z.object({
   gymName: z.string().min(3, 'Gym name must be at least 3 characters.'),
@@ -41,7 +39,7 @@ export default function DevDashboardPage() {
 }
 
 function DeveloperDashboard() {
-  const { user, users, gyms, loading, fetchData } = useAuth();
+  const { user, users, setUsers, gyms, setGyms, loading } = useAuth();
   const { toast } = useToast();
 
   const gymForm = useForm<z.infer<typeof addGymSchema>>({
@@ -54,33 +52,26 @@ function DeveloperDashboard() {
     defaultValues: { username: '', password: '', gymId: '' },
   });
 
-  const handleAddGym = async (values: z.infer<typeof addGymSchema>) => {
-    try {
-      const newGymId = `gym${gyms.length + 1}`;
-      await setDoc(doc(db, 'gyms', newGymId), { name: values.gymName });
-      await fetchData();
-      toast({ title: 'Gym Added', description: `${values.gymName} has been created.` });
-      gymForm.reset();
-    } catch(e) {
-      toast({ title: 'Error', description: 'Could not add gym.' });
-    }
+  const handleAddGym = (values: z.infer<typeof addGymSchema>) => {
+    const newGym: Gym = {
+      id: `gym${gyms.length + 1}`,
+      name: values.gymName,
+    };
+    setGyms(prev => [...prev, newGym]);
+    toast({ title: 'Gym Added', description: `${newGym.name} has been created.` });
+    gymForm.reset();
   };
 
-  const handleAddAdmin = async (values: z.infer<typeof addAdminSchema>) => {
-    const newAdmin: Omit<User, 'id'> = {
+  const handleAddAdmin = (values: z.infer<typeof addAdminSchema>) => {
+    const newAdmin: User = {
       username: values.username,
       password: values.password,
       role: 'admin',
       gymId: values.gymId,
     };
-    try {
-        await addDoc(collection(db, 'users'), newAdmin);
-        await fetchData();
-        toast({ title: 'Admin Added', description: `Admin ${newAdmin.username} has been created.` });
-        adminForm.reset();
-    } catch(e) {
-        toast({ title: 'Error', description: 'Could not add admin.' });
-    }
+    setUsers(prev => [...prev, newAdmin]);
+    toast({ title: 'Admin Added', description: `Admin ${newAdmin.username} has been created.` });
+    adminForm.reset();
   };
 
   const handleDownloadGyms = () => {
