@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Dumbbell } from 'lucide-react';
+import LayoutWrapper from '@/components/layout-wrapper';
 
 type User = {
   username: string;
@@ -29,7 +30,16 @@ const AuthWrapper = ({
       if (allowedRoles.includes(user.role)) {
         setIsAuthorized(true);
       } else {
-        router.replace('/login');
+        // If user is logged in but has wrong role, redirect to their correct page
+        if (user.role === 'customer') {
+            router.replace('/member');
+        } else if (user.role === 'admin') {
+            router.replace('/dashboard');
+        } else if (user.role === 'developer') {
+            router.replace('/dev-dashboard');
+        } else {
+            router.replace('/login');
+        }
       }
     } catch (error) {
       localStorage.removeItem('user');
@@ -48,7 +58,7 @@ const AuthWrapper = ({
     );
   }
 
-  return <>{children}</>;
+  return <LayoutWrapper>{children}</LayoutWrapper>;
 };
 
 export default AuthWrapper;

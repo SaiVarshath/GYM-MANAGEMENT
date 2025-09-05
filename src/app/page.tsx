@@ -14,8 +14,10 @@ export default function HomePage() {
         const user = JSON.parse(userString)
         if (user.role === 'customer') {
           router.replace('/member')
-        } else if (user.role === 'admin' || user.role === 'developer') {
+        } else if (user.role === 'admin') {
           router.replace('/dashboard')
+        } else if (user.role === 'developer') {
+          router.replace('/dev-dashboard')
         } else {
           // Invalid role, clear and go to login
           localStorage.removeItem('user')

@@ -37,8 +37,9 @@ export function WorkoutShowcase() {
                        <Image
                           src={workout.imageUrl}
                           alt={workout.name}
-                          fill
-                          className="object-cover"
+                          width={600}
+                          height={400}
+                          className="object-cover w-full h-full"
                           data-ai-hint={workout.aiHint}
                         />
                       <div className="absolute inset-0 bg-black/40 flex items-end p-4">
@@ -50,8 +51,8 @@ export function WorkoutShowcase() {
               </CarouselItem>
             ))}
           </CarouselContent>
-          <CarouselPrevious />
-          <CarouselNext />
+          <CarouselPrevious className="ml-12" />
+          <CarouselNext className="mr-12" />
         </Carousel>
       </CardContent>
     </Card>

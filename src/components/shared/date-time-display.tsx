@@ -1,0 +1,29 @@
+'use client'
+
+import { useState, useEffect } from 'react';
+import { format } from 'date-fns';
+import { Calendar, Clock } from 'lucide-react';
+
+export function DateTimeDisplay() {
+  const [currentDateTime, setCurrentDateTime] = useState(new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentDateTime(new Date());
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <div className="flex items-center gap-4 text-sm font-medium text-white p-2 rounded-lg bg-black/50">
+      <div className="flex items-center gap-2">
+        <Calendar className="h-4 w-4" />
+        <span>{format(currentDateTime, 'eeee, MMMM do, yyyy')}</span>
+      </div>
+      <div className="flex items-center gap-2">
+        <Clock className="h-4 w-4" />
+        <span>{format(currentDateTime, 'h:mm:ss a')}</span>
+      </div>
+    </div>
+  );
+}

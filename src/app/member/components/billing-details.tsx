@@ -26,7 +26,7 @@ export function BillingDetails({ customer }: BillingDetailsProps) {
           <CircleDollarSign className="h-8 w-8 text-muted-foreground" />
           <div>
             <p className="text-sm text-muted-foreground">Plan</p>
-            <p className="font-semibold text-lg">{customer.workoutSection} - ${customer.pricing}/month</p>
+            <p className="font-semibold text-lg">{customer.plan} - ₹{customer.pricing}/month</p>
           </div>
         </div>
         <div className="flex items-center gap-4">

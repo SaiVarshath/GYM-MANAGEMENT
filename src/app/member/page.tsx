@@ -6,6 +6,9 @@ import { useAuth } from "@/hooks/use-auth"
 import { AttendanceStreak } from "./components/attendance-streak"
 import { BillingDetails } from "./components/billing-details"
 import { WorkoutShowcase } from "./components/workout-showcase"
+import { AttendanceCalendar } from "./components/attendance-calendar"
+import { attendanceRecords } from "@/lib/mock-data"
+import { useMemo } from "react"
 
 export default function MemberPage() {
   return (
@@ -20,6 +23,12 @@ export default function MemberPage() {
 
 function MemberDashboard() {
   const { user } = useAuth()
+
+  const customerAttendance = useMemo(() => {
+    if (!user || !user.customerData) return [];
+    return attendanceRecords.filter(rec => rec.customerId === user.customerData!.id);
+  }, [user]);
+
 
   if (!user || !user.customerData) {
     return (
@@ -37,10 +46,13 @@ function MemberDashboard() {
         
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           <div className="lg:col-span-1">
-            <AttendanceStreak attendance={user.customerData.attendance} />
+            <AttendanceStreak attendanceRecords={customerAttendance} />
           </div>
           <div className="lg:col-span-2">
             <BillingDetails customer={user.customerData} />
+          </div>
+          <div className="md:col-span-2 lg:col-span-3">
+             <AttendanceCalendar attendanceRecords={customerAttendance} />
           </div>
           <div className="md:col-span-2 lg:col-span-3">
             <WorkoutShowcase />

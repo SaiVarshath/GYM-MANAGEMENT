@@ -1,0 +1,185 @@
+'use client';
+
+import { AppHeader } from '@/components/shared/header';
+import AuthWrapper from '@/components/auth-wrapper';
+import { useAuth } from '@/hooks/use-auth';
+import { gyms as initialGyms, users as initialUsers, Gym, User } from '@/lib/mock-data';
+import { useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+const addGymSchema = z.object({
+  gymName: z.string().min(3, 'Gym name must be at least 3 characters.'),
+});
+
+const addAdminSchema = z.object({
+  username: z.string().min(3, 'Username must be at least 3 characters.'),
+  password: z.string().min(6, 'Password must be at least 6 characters.'),
+  gymId: z.string().min(1, 'Please select a gym.'),
+});
+
+export default function DevDashboardPage() {
+  return (
+    <AuthWrapper allowedRoles={['developer']}>
+      <div className="flex min-h-screen flex-col">
+        <AppHeader />
+        <DeveloperDashboard />
+      </div>
+    </AuthWrapper>
+  );
+}
+
+function DeveloperDashboard() {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [gyms, setGyms] = useState<Gym[]>(initialGyms);
+  const [users, setUsers] = useState<User[]>(initialUsers);
+
+  const gymForm = useForm<z.infer<typeof addGymSchema>>({
+    resolver: zodResolver(addGymSchema),
+    defaultValues: { gymName: '' },
+  });
+
+  const adminForm = useForm<z.infer<typeof addAdminSchema>>({
+    resolver: zodResolver(addAdminSchema),
+    defaultValues: { username: '', password: '', gymId: '' },
+  });
+
+  const handleAddGym = (values: z.infer<typeof addGymSchema>) => {
+    const newGym: Gym = {
+      id: `gym${gyms.length + 1}`,
+      name: values.gymName,
+    };
+    setGyms((prev) => [...prev, newGym]);
+    toast({ title: 'Gym Added', description: `${newGym.name} has been created.` });
+    gymForm.reset();
+  };
+
+  const handleAddAdmin = (values: z.infer<typeof addAdminSchema>) => {
+    const newAdmin: User = {
+      username: values.username,
+      password: values.password,
+      role: 'admin',
+      gymId: values.gymId,
+    };
+    setUsers((prev) => [...prev, newAdmin]);
+    toast({ title: 'Admin Added', description: `Admin ${newAdmin.username} has been created.` });
+    adminForm.reset();
+  };
+
+  if (!user) {
+    return <p>Loading...</p>;
+  }
+
+  return (
+    <main className="flex-1 p-4 md:p-8 lg:p-10">
+      <div className="container mx-auto">
+        <h1 className="text-3xl font-bold tracking-tight mb-2">Developer Dashboard</h1>
+        <p className="text-muted-foreground mb-8">Manage gyms and administrators.</p>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {/* Add New Gym Card */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Add New Gym</CardTitle>
+              <CardDescription>Create a new gym location.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Form {...gymForm}>
+                <form onSubmit={gymForm.handleSubmit(handleAddGym)} className="space-y-4">
+                  <FormField
+                    control={gymForm.control}
+                    name="gymName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Gym Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="E.g., Fitness Hub North" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <Button type="submit">Add Gym</Button>
+                </form>
+              </Form>
+            </CardContent>
+          </Card>
+
+          {/* Add New Admin Card */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Add New Admin</CardTitle>
+              <CardDescription>Create an admin account for a gym.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Form {...adminForm}>
+                <form onSubmit={adminForm.handleSubmit(handleAddAdmin)} className="space-y-4">
+                  <FormField
+                    control={adminForm.control}
+                    name="username"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Admin Username</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g., admin_north" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={adminForm.control}
+                    name="password"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Password</FormLabel>
+                        <FormControl>
+                          <Input type="password" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </IFormItem>
+                    )}
+                  />
+                  <FormField
+                    control={adminForm.control}
+                    name="gymId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Assign to Gym</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select a gym" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {gyms.map((gym) => (
+                              <SelectItem key={gym.id} value={gym.id}>
+                                {gym.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <Button type="submit">Add Admin</Button>
+                </form>
+              </Form>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </main>
+  );
+}
