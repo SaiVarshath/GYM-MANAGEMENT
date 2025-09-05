@@ -15,7 +15,9 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Download } from 'lucide-react';
+import { Download, Dumbbell } from 'lucide-react';
+import { addDoc, collection, doc, setDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 const addGymSchema = z.object({
   gymName: z.string().min(3, 'Gym name must be at least 3 characters.'),
@@ -39,7 +41,7 @@ export default function DevDashboardPage() {
 }
 
 function DeveloperDashboard() {
-  const { user, users, setUsers, gyms, setGyms } = useAuth();
+  const { user, users, gyms, loading, fetchData } = useAuth();
   const { toast } = useToast();
 
   const gymForm = useForm<z.infer<typeof addGymSchema>>({
@@ -52,26 +54,33 @@ function DeveloperDashboard() {
     defaultValues: { username: '', password: '', gymId: '' },
   });
 
-  const handleAddGym = (values: z.infer<typeof addGymSchema>) => {
-    const newGym: Gym = {
-      id: `gym${gyms.length + 1}`,
-      name: values.gymName,
-    };
-    setGyms((prev) => [...prev, newGym]);
-    toast({ title: 'Gym Added', description: `${newGym.name} has been created.` });
-    gymForm.reset();
+  const handleAddGym = async (values: z.infer<typeof addGymSchema>) => {
+    try {
+      const newGymId = `gym${gyms.length + 1}`;
+      await setDoc(doc(db, 'gyms', newGymId), { name: values.gymName });
+      await fetchData();
+      toast({ title: 'Gym Added', description: `${values.gymName} has been created.` });
+      gymForm.reset();
+    } catch(e) {
+      toast({ title: 'Error', description: 'Could not add gym.' });
+    }
   };
 
-  const handleAddAdmin = (values: z.infer<typeof addAdminSchema>) => {
-    const newAdmin: User = {
+  const handleAddAdmin = async (values: z.infer<typeof addAdminSchema>) => {
+    const newAdmin: Omit<User, 'id'> = {
       username: values.username,
       password: values.password,
       role: 'admin',
       gymId: values.gymId,
     };
-    setUsers((prev) => [...prev, newAdmin]);
-    toast({ title: 'Admin Added', description: `Admin ${newAdmin.username} has been created.` });
-    adminForm.reset();
+    try {
+        await addDoc(collection(db, 'users'), newAdmin);
+        await fetchData();
+        toast({ title: 'Admin Added', description: `Admin ${newAdmin.username} has been created.` });
+        adminForm.reset();
+    } catch(e) {
+        toast({ title: 'Error', description: 'Could not add admin.' });
+    }
   };
 
   const handleDownloadGyms = () => {
@@ -83,8 +92,15 @@ function DeveloperDashboard() {
     downloadAsCSV(admins, 'admins.csv');
   };
 
-  if (!user) {
-    return <p>Loading...</p>;
+  if (loading || !user) {
+    return (
+        <div className="flex h-screen w-full items-center justify-center bg-background">
+          <div className="flex flex-col items-center gap-4">
+            <Dumbbell className="h-12 w-12 animate-spin text-primary" />
+            <p className="text-muted-foreground">Loading Dev Dashboard...</p>
+          </div>
+        </div>
+      );
   }
 
   return (
@@ -184,7 +200,7 @@ function DeveloperDashboard() {
                   <Button type="submit">Add Admin</Button>
                 </form>
               </Form>
-            </CardContent>
+            </Content>
           </Card>
 
            {/* Download Data Card */}

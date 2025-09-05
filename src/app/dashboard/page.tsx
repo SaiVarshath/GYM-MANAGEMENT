@@ -17,6 +17,9 @@ import { CustomerTable } from './components/customer-table';
 import { AttendanceManager } from './components/attendance-manager';
 import { useToast } from '@/hooks/use-toast';
 import { differenceInDays } from 'date-fns';
+import { addDoc, collection, doc, setDoc, updateDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { Dumbbell } from 'lucide-react';
 
 export default function DashboardPage() {
   return (
@@ -30,7 +33,7 @@ export default function DashboardPage() {
 }
 
 function AdminDashboard() {
-  const { user, updateUserInMockData, customers, setCustomers, users, setUsers } = useAuth();
+  const { user, customers, setCustomers, users, setUsers, loading, fetchData, deleteCustomer } = useAuth();
   const { toast } = useToast();
   const [attendanceRecords, setAttendanceRecords] =
     useState<AttendanceRecord[]>(initialAttendance);
@@ -53,7 +56,7 @@ function AdminDashboard() {
     });
   }, [gymCustomers, toast]);
 
-  const handleCustomerSubmit = useCallback((customerData: Partial<Customer>, isNew: boolean) => {
+  const handleCustomerSubmit = useCallback(async (customerData: Partial<Customer>, isNew: boolean) => {
     if (isNew) {
       if (!customerData.password) {
         toast({
@@ -63,43 +66,56 @@ function AdminDashboard() {
         });
         return;
       }
-      // Add new customer
-      const newCustomer: Customer = {
-        id: `c${customers.length + 1}`,
-        ...customerData,
-      } as Customer;
 
-      setCustomers((prev) => [...prev, newCustomer]);
-      
-      const newUser: User = {
-        username: newCustomer.username,
-        password: customerData.password,
-        role: 'customer',
-        gymId: newCustomer.gymId,
+      try {
+        const { id, password, ...newCustomerData } = customerData;
+        const docRef = await addDoc(collection(db, "customers"), newCustomerData);
+        
+        const newUser: Omit<User, 'id'> = {
+          username: customerData.username!,
+          password: customerData.password,
+          role: 'customer',
+          gymId: customerData.gymId,
+        }
+        await addDoc(collection(db, 'users'), newUser);
+        
+        await fetchData();
+        toast({
+          title: 'Customer Added',
+          description: `${customerData.name} has been added to the system.`,
+        });
+      } catch (error) {
+        console.error("Error adding document: ", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not add customer.' });
       }
-      setUsers(prev => [...prev, newUser]);
 
-      toast({
-        title: 'Customer Added',
-        description: `${newCustomer.name} has been added to the system.`,
-      });
     } else {
       // Update existing customer
-      setCustomers(prev => prev.map(c => c.id === customerData.id ? { ...c, ...customerData } : c));
-      
-      if(customerData.password) {
-        const userToUpdate = users.find(u => u.username === customerData.username);
-        if (userToUpdate) {
-          updateUserInMockData({ ...userToUpdate, password: customerData.password });
-        }
+      if (customerData.id) {
+         try {
+            const { id, password, ...updatedCustomerData } = customerData;
+            const customerDocRef = doc(db, 'customers', id);
+            await updateDoc(customerDocRef, updatedCustomerData);
+
+            if(password) {
+                const userToUpdate = users.find(u => u.username === customerData.username);
+                if (userToUpdate && userToUpdate.id) {
+                    const userDocRef = doc(db, 'users', userToUpdate.id);
+                    await updateDoc(userDocRef, { password });
+                }
+            }
+            await fetchData();
+            toast({
+                title: 'Customer Updated',
+                description: `${customerData.name}'s details have been updated.`,
+            });
+         } catch (error) {
+            console.error("Error updating document: ", error);
+            toast({ variant: 'destructive', title: 'Error', description: 'Could not update customer.' });
+         }
       }
-      
-      toast({
-        title: 'Customer Updated',
-        description: `${customerData.name}'s details have been updated.`,
-      });
     }
-  }, [customers.length, toast, updateUserInMockData, setCustomers, setUsers, users]);
+  }, [fetchData, toast, users]);
 
   const handleAttendanceSubmit = (records: AttendanceRecord[]) => {
     setAttendanceRecords(prev => {
@@ -120,8 +136,15 @@ function AdminDashboard() {
     });
   };
 
-  if (!user) {
-    return <p>Loading...</p>;
+  if (loading || !user) {
+    return (
+        <div className="flex h-screen w-full items-center justify-center bg-background">
+          <div className="flex flex-col items-center gap-4">
+            <Dumbbell className="h-12 w-12 animate-spin text-primary" />
+            <p className="text-muted-foreground">Loading Dashboard...</p>
+          </div>
+        </div>
+      );
   }
 
   return (
@@ -156,6 +179,7 @@ function AdminDashboard() {
             attendanceRecords={attendanceRecords}
             setAttendanceRecords={setAttendanceRecords}
             onUpdateCustomer={handleCustomerSubmit}
+            onDeleteCustomer={deleteCustomer}
           />
         )}
       </div>

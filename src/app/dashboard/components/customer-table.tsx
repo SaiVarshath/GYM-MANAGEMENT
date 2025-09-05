@@ -42,16 +42,17 @@ type CustomerTableProps = {
     setCustomers: React.Dispatch<React.SetStateAction<Customer[]>>;
     setAttendanceRecords: React.Dispatch<React.SetStateAction<AttendanceRecord[]>>;
     onUpdateCustomer: (customerData: Partial<Customer>, isNew: boolean) => void;
+    onDeleteCustomer: (customerId: string) => void;
 }
 
-export function CustomerTable({ customers, attendanceRecords, setCustomers, setAttendanceRecords, onUpdateCustomer }: CustomerTableProps) {
+export function CustomerTable({ customers, attendanceRecords, setCustomers, setAttendanceRecords, onUpdateCustomer, onDeleteCustomer }: CustomerTableProps) {
   const { toast } = useToast()
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
   const [viewingAttendance, setViewingAttendance] = useState<Customer | null>(null);
 
 
   const handleDelete = (customerId: string) => {
-    setCustomers((prev) => prev.filter((c) => c.id !== customerId))
+    onDeleteCustomer(customerId);
     toast({
       title: 'Customer Deleted',
       description: 'The customer has been successfully removed.',

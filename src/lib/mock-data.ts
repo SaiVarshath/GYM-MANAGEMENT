@@ -3,6 +3,7 @@ import { addDays, subDays } from 'date-fns';
 export type UserRole = 'customer' | 'admin' | 'developer';
 
 export type User = {
+  id?: string;
   username: string;
   password?: string;
   role: UserRole;
@@ -24,6 +25,7 @@ export type Customer = {
   startDate: Date;
   endDate: Date;
   gymId: string;
+  password?: string;
 };
 
 export type AttendanceRecord = {
@@ -62,6 +64,8 @@ export const users: User[] = [
   { username: 'janedoe', password: 'password', role: 'customer', gymId: 'gym1' },
   { username: 'peterjones', password: 'password', role: 'customer', gymId: 'gym2' },
   { username: 'mikeross', password: 'password', role: 'customer', gymId: 'gym1' },
+  { username: 'harsha', password: 'password', role: 'customer', gymId: 'gym1' },
+  { username: 'admin4', password: 'password', role: 'admin', gymId: 'gym4'},
 ];
 
 export const customers: Customer[] = [
@@ -107,6 +111,17 @@ export const customers: Customer[] = [
     pricing: 1000,
     startDate: subDays(new Date(), 5),
     endDate: addDays(new Date(), 25),
+    gymId: 'gym1',
+  },
+  {
+    id: '5',
+    name: 'Harsha',
+    username: 'harsha',
+    phone: '567-890-1234',
+    plan: 'Cardio Blast',
+    pricing: 700,
+    startDate: subDays(new Date(), 2),
+    endDate: addDays(new Date(), 28),
     gymId: 'gym1',
   },
 ];

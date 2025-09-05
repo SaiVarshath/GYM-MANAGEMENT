@@ -7,10 +7,11 @@ import { AttendanceStreak } from "./components/attendance-streak"
 import { BillingDetails } from "./components/billing-details"
 import { WorkoutShowcase } from "./components/workout-showcase"
 import { AttendanceCalendar } from "./components/attendance-calendar"
-import { attendanceRecords as initialAttendance, customers as initialCustomers } from "@/lib/mock-data"
+import { attendanceRecords as initialAttendance, Customer } from "@/lib/mock-data"
 import { useMemo, useState, useEffect } from "react"
 import { differenceInDays } from "date-fns"
 import { useToast } from "@/hooks/use-toast"
+import { Dumbbell } from "lucide-react"
 
 export default function MemberPage() {
   return (
@@ -24,10 +25,9 @@ export default function MemberPage() {
 }
 
 function MemberDashboard() {
-  const { user } = useAuth();
+  const { user, customers, loading } = useAuth();
   const { toast } = useToast();
   // We use local state for customers and attendance that can be updated
-  const [customers, setCustomers] = useState(initialCustomers);
   const [attendanceRecords, setAttendanceRecords] = useState(initialAttendance);
 
   const customerData = useMemo(() => {
@@ -53,10 +53,13 @@ function MemberDashboard() {
   }, [customerData, toast]);
 
 
-  if (!user || !customerData) {
+  if (loading || !user || !customerData) {
     return (
-        <div className="flex-1 flex items-center justify-center">
-            <p>Loading member data...</p>
+        <div className="flex h-screen w-full items-center justify-center">
+            <div className="flex flex-col items-center gap-4">
+                <Dumbbell className="h-12 w-12 animate-spin text-primary" />
+                <p className="text-muted-foreground">Loading member data...</p>
+            </div>
         </div>
     )
   }
