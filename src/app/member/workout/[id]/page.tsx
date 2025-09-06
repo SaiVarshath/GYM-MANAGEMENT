@@ -47,12 +47,12 @@ export default function WorkoutDetailPage() {
       "https://picsum.photos/seed/w1f/400/300",
     ],
     w2: [
-      "https://picsum.photos/seed/w2a/400/300",
-      "https://picsum.photos/seed/w2b/400/300",
-      "https://picsum.photos/seed/w2c/400/300",
-      "https://picsum.photos/seed/w2d/400/300",
-      "https://picsum.photos/seed/w2e/400/300",
-      "https://picsum.photos/seed/w2f/400/300",
+      "https://share.google/images/Tiyf0us3y5lWogasw",
+      "https://share.google/images/6tEwuwhuPDEzWq79h",
+      "https://share.google/images/nPa0sjiCAJ9iTMz5b",
+      "https://share.google/images/YWj4l0w5ra3oX18Gw",
+      "https://share.google/images/4LO5sN5JCOjWlAZ9Z",
+      "https://share.google/images/OhySiE2y7gyClCuWE",
     ],
     w3: [
       "https://picsum.photos/seed/w3a/400/300",

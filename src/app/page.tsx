@@ -1,11 +1,13 @@
+
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Dumbbell } from 'lucide-react'
 
 export default function HomePage() {
   const router = useRouter()
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const userString = localStorage.getItem('user')
@@ -31,6 +33,11 @@ export default function HomePage() {
     } else {
       router.replace('/login')
     }
+    // A small delay to ensure routing completes, then hide loader.
+    // In a real app, you might not need this or handle it differently.
+    const timer = setTimeout(() => setLoading(false), 500);
+    return () => clearTimeout(timer);
+
   }, [router])
 
   return (
