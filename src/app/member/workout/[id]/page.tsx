@@ -1,3 +1,4 @@
+
 'use client'
 
 import { useState } from 'react';
@@ -36,6 +37,52 @@ export default function WorkoutDetailPage() {
 
   const isCurrentPlan = user?.customerData?.plan === workout.name;
 
+  const workoutImageUrls: Record<string, string[]> = {
+    w1: [
+      "https://picsum.photos/seed/w1a/400/300",
+      "https://picsum.photos/seed/w1b/400/300",
+      "https://picsum.photos/seed/w1c/400/300",
+      "https://picsum.photos/seed/w1d/400/300",
+      "https://picsum.photos/seed/w1e/400/300",
+      "https://picsum.photos/seed/w1f/400/300",
+    ],
+    w2: [
+      "https://picsum.photos/seed/w2a/400/300",
+      "https://picsum.photos/seed/w2b/400/300",
+      "https://picsum.photos/seed/w2c/400/300",
+      "https://picsum.photos/seed/w2d/400/300",
+      "https://picsum.photos/seed/w2e/400/300",
+      "https://picsum.photos/seed/w2f/400/300",
+    ],
+    w3: [
+      "https://picsum.photos/seed/w3a/400/300",
+      "https://picsum.photos/seed/w3b/400/300",
+      "https://picsum.photos/seed/w3c/400/300",
+      "https://picsum.photos/seed/w3d/400/300",
+      "https://picsum.photos/seed/w3e/400/300",
+      "https://picsum.photos/seed/w3f/400/300",
+    ],
+    w4: [
+      "https://picsum.photos/seed/w4a/400/300",
+      "https://picsum.photos/seed/w4b/400/300",
+      "https://picsum.photos/seed/w4c/400/300",
+      "https://picsum.photos/seed/w4d/400/300",
+      "https://picsum.photos/seed/w4e/400/300",
+      "https://picsum.photos/seed/w4f/400/300",
+    ],
+    w5: [
+      "https://picsum.photos/seed/w5a/400/300",
+      "https://picsum.photos/seed/w5b/400/300",
+      "https://picsum.photos/seed/w5c/400/300",
+      "https://picsum.photos/seed/w5d/400/300",
+      "https://picsum.photos/seed/w5e/400/300",
+      "https://picsum.photos/seed/w5f/400/300",
+    ],
+  }
+
+  const images = workoutImageUrls[workout.id] || [...Array(6)].map((_, i) => `https://picsum.photos/400/300?random=${i}&hint=${workout.aiHint}`);
+
+
   return (
     <div className="flex min-h-screen flex-col">
       <AppHeader />
@@ -56,10 +103,10 @@ export default function WorkoutDetailPage() {
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                    {[...Array(6)].map((_, i) => (
+                    {images.map((src, i) => (
                       <div key={i} className="aspect-video relative overflow-hidden rounded-lg">
                         <Image
-                          src={`https://picsum.photos/400/300?random=${i}&hint=${workout.aiHint}`}
+                          src={src}
                           alt={`${workout.name} image ${i + 1}`}
                           fill
                           className="object-cover"
