@@ -1,3 +1,4 @@
+
 'use client';
 
 import { AppHeader } from '@/components/shared/header';
@@ -191,7 +192,7 @@ function DeveloperDashboard() {
                   <Button type="submit">Add Admin</Button>
                 </form>
               </Form>
-            </Content>
+            </CardContent>
           </Card>
 
            {/* Download Data Card */}
